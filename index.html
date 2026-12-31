@@ -1,0 +1,804 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fdf6ec">
+<title>لعبة الإنجليزي — تاني متوسط</title>
+<style>
+:root{
+  --bg:#fdf6ec; --card:#ffffff; --ink:#2b2b3a; --muted:#7b7b8f;
+  --brand:#ff7a59; --brand2:#ffb703; --ok:#2bb673; --bad:#e8505b;
+  --p1:#e8505b; --p2:#f2994a; --p3:#27ae60; --p4:#2d9cdb; --p5:#9b51e0; --p6:#e91e8c;
+  --r:22px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Segoe UI","Tahoma","Noto Naskh Arabic",Arial,sans-serif;
+  background:
+    radial-gradient(1200px 600px at 100% 0%, #ffe9d6 0%, transparent 55%),
+    radial-gradient(900px 500px at 0% 100%, #dff3ff 0%, transparent 55%),
+    var(--bg);
+  color:var(--ink); min-height:100vh; font-size:18px; line-height:1.6;
+}
+#app{max-width:760px;margin:0 auto;padding:14px 14px 64px}
+.screen{display:none}
+.screen.on{display:block;animation:pop .25s ease}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h1{font-size:26px;margin:6px 0 4px;line-height:1.35}
+h2{font-size:21px;margin:0 0 10px}
+p{margin:6px 0}
+.sub{color:var(--muted);font-size:16px}
+.card{background:var(--card);border-radius:var(--r);padding:16px;box-shadow:0 6px 22px rgba(43,43,58,.08);margin:12px 0}
+.btn{
+  display:block;width:100%;border:0;border-radius:16px;padding:16px 18px;font-size:20px;font-weight:700;
+  font-family:inherit;cursor:pointer;background:linear-gradient(180deg,#ffb703,#f89c00);color:#3a2600;
+  box-shadow:0 4px 0 #d98a00;transition:transform .06s, box-shadow .06s;margin-top:10px;
+}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #d98a00}
+.btn.primary{background:linear-gradient(180deg,#ff8a65,#ff6f4d);color:#fff;box-shadow:0 4px 0 #d9532f}
+.btn.primary:active{box-shadow:0 2px 0 #d9532f}
+.btn.ghost{background:#fff;color:var(--ink);border:2px solid #eee;box-shadow:none}
+.btn:disabled{opacity:.45;box-shadow:none;transform:none;cursor:default}
+.btn.big{font-size:22px;padding:18px}
+label{display:block;font-weight:700;margin:14px 0 8px}
+input{
+  width:100%;border:2px solid #e9e3d9;border-radius:16px;padding:14px 16px;font-size:20px;font-family:inherit;
+  background:#fffdf9;color:var(--ink);outline:none
+}
+input:focus{border-color:var(--brand)}
+.code-input{letter-spacing:10px;text-align:center;font-size:30px;font-weight:800;direction:ltr}
+.chips{display:flex;gap:10px;flex-wrap:wrap}
+.chip{
+  flex:1;min-width:66px;border:2px solid #eee;background:#fff;border-radius:16px;padding:14px 6px;font-size:20px;
+  font-weight:800;font-family:inherit;color:var(--ink);cursor:pointer
+}
+.chip.sel{border-color:var(--brand);background:#fff2ec;color:#c2410c}
+.row{display:flex;gap:10px;align-items:center}
+.spacer{flex:1}
+.pill{display:inline-block;background:#fff2ec;color:#b3400f;border-radius:999px;padding:6px 14px;font-weight:800;font-size:16px}
+.err{background:#ffe9e9;color:#a51f2b;border-radius:14px;padding:10px 14px;font-weight:700;margin-top:10px;display:none}
+.err.on{display:block}
+/* الشاشة العلوية */
+.hud{position:sticky;top:0;z-index:20;background:rgba(253,246,236,.96);backdrop-filter:blur(6px);padding:8px 0 10px}
+.hud-top{display:flex;align-items:center;gap:8px}
+.turn{
+  flex:1;border-radius:16px;padding:12px 14px;color:#fff;font-weight:800;font-size:21px;text-align:center;
+  box-shadow:0 4px 14px rgba(0,0,0,.12)
+}
+.qcount{background:#fff;border-radius:14px;padding:10px 12px;font-weight:800;font-size:15px;color:var(--muted);white-space:nowrap}
+.scores{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:2px;scrollbar-width:none}
+.scores::-webkit-scrollbar{display:none}
+.sc{
+  flex:0 0 auto;border-radius:999px;padding:6px 12px;font-weight:800;font-size:15px;background:#fff;
+  border:2px solid #eee;display:flex;gap:6px;align-items:center;white-space:nowrap
+}
+.sc .dot{width:10px;height:10px;border-radius:50%}
+.sc.me{border-color:currentColor}
+/* السؤال */
+.qcard{background:#fff;border-radius:26px;padding:18px;box-shadow:0 8px 26px rgba(43,43,58,.09)}
+.qtext{font-size:22px;font-weight:800;line-height:1.7;margin:4px 0 6px}
+.qtext small{font-weight:600;color:var(--muted);font-size:15px}
+.emoji{font-size:92px;text-align:center;line-height:1.1;margin:4px 0 8px}
+.opts{display:grid;gap:10px;margin-top:14px}
+.opt{
+  display:flex;align-items:center;gap:12px;width:100%;text-align:right;border:3px solid #eee;background:#fffdf9;
+  border-radius:18px;padding:15px 16px;font-size:20px;font-weight:700;font-family:inherit;color:var(--ink);cursor:pointer;
+  min-height:62px
+}
+.opt .n{width:30px;height:30px;flex:0 0 30px;border-radius:50%;background:#f1eee7;display:grid;place-items:center;font-size:15px;font-weight:800;color:#8a8577}
+.opt.right{border-color:var(--ok);background:#e9f9f1}
+.opt.right .n{background:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--bad);background:#fdecec}
+.opt.wrong .n{background:var(--bad);color:#fff}
+.opts.locked .opt{cursor:default}
+.opts.readonly .opt{opacity:1;border-color:#e9e3d9;background:#fffdf9;box-shadow:none}
+.opts.readonly .opt .n{background:#eef1f4;color:#7b8494}
+.opt .lock{margin-inline-start:auto;font-size:15px;opacity:.55}
+.verdict{margin-top:14px;border-radius:18px;padding:14px 16px;font-weight:800;font-size:19px;display:none}
+.verdict.on{display:block}
+.verdict.ok{background:#e9f9f1;color:#177a4d}
+.verdict.no{background:#fdecec;color:#a51f2b}
+.waitbox{margin-top:14px;background:#fff8ea;border-radius:18px;padding:14px 16px;font-weight:800;text-align:center;color:#8a5a00}
+/* اللوبي */
+.players{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+.players li{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:10px 14px;font-weight:800;border:2px solid #f1eee7}
+.players li .dot{width:14px;height:14px;border-radius:50%}
+.players li .tick{margin-inline-start:auto;color:var(--ok);font-size:18px}
+.players li.waiting{opacity:.55;font-weight:600}
+/* النتايج */
+.podium{display:grid;gap:10px;margin-top:10px}
+.rank{display:flex;align-items:center;gap:12px;background:#fff;border-radius:18px;padding:14px;border:3px solid #f1eee7}
+.rank .medal{font-size:34px;width:44px;text-align:center}
+.rank .nm{font-weight:800;font-size:20px}
+.rank .bar{height:8px;border-radius:8px;background:#f1eee7;margin-top:6px;overflow:hidden}
+.rank .bar i{display:block;height:100%;border-radius:8px}
+.rank .val{margin-inline-start:auto;text-align:center;font-weight:800}
+.rank .val b{display:block;font-size:22px}
+.rank .val span{font-size:14px;color:var(--muted)}
+.rank.first{border-color:#ffd166;background:#fffbee}
+.note{font-size:15px;color:var(--muted)}
+.status{position:fixed;bottom:6px;inset-inline:0;text-align:center;font-size:13px;color:#9a958a;pointer-events:none}
+.dotlive{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-inline-end:6px}
+.dotlive.off{background:var(--bad)}
+.toast{position:fixed;inset-inline:14px;bottom:44px;background:#2b2b3a;color:#fff;border-radius:14px;padding:12px 16px;font-weight:700;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none;max-width:700px;margin:0 auto}
+.toast.on{opacity:1}
+@media (max-width:420px){body{font-size:17px} .qtext{font-size:20px} .opt{font-size:18px} h1{font-size:23px} .emoji{font-size:78px}}
+</style>
+</head>
+<body>
+<script>window.__API__="https://script.google.com/macros/s/AKfycbxmr87uIJjVZSc0eoTg9icXeqVWt8c7Wl7rFuPn4cbJEICT9Vab2TSM3oZcASEKJ0i4Mg/exec";window.__ROOM__="";</script>
+<div id="app">
+  <!-- ===== البداية ===== -->
+  <section class="screen on" id="s-home">
+    <div class="card" style="text-align:center">
+      <div style="font-size:64px;line-height:1.1">🎯📚</div>
+      <h1>لعبة الإنجليزي</h1>
+      <p class="sub">الصف الثاني المتوسط · الترم الأول</p>
+      <p class="sub" style="margin-bottom:14px">كل لاعب على جهازه — المعلم/المعلمة يفتح غرفة والطلاب يدخلوا بكود الغرفة</p>
+      <button class="btn primary big" id="go-create">🎮 إنشاء لعبة</button>
+      <button class="btn big" id="go-join">🚪 دخول لعبة بكود</button>
+    </div>
+  </section>
+
+  <!-- ===== إنشاء غرفة ===== -->
+  <section class="screen" id="s-create">
+    <div class="card">
+      <h2>🎮 لعبة جديدة</h2>
+      <label>عدد اللاعبين</label>
+      <div class="chips" id="chips-players">
+        <button class="chip" data-n="2">٢</button>
+        <button class="chip" data-n="3">٣</button>
+        <button class="chip" data-n="4">٤</button>
+        <button class="chip" data-n="5">٥</button>
+        <button class="chip" data-n="6">٦</button>
+      </div>
+      <div class="card" style="background:#fff8ea;box-shadow:none;margin:14px 0 0;padding:14px">
+        <div style="font-weight:800;font-size:20px" id="create-note">١٠٠ سؤال — ٥٠ لكل لاعب</div>
+        <div class="note">الأسئلة بتتوزع بالتساوي، وكل لعبة أسئلتها مختلفة.</div>
+      </div>
+      <div class="err" id="create-err"></div>
+      <button class="btn primary big" id="do-create">إنشاء الغرفة ✅</button>
+      <button class="btn ghost" id="create-back">رجوع</button>
+    </div>
+  </section>
+
+  <!-- ===== الغرفة / الانتظار ===== -->
+  <section class="screen" id="s-room">
+    <div class="card" style="text-align:center">
+      <p class="sub" style="margin:0">كود الغرفة</p>
+      <div style="font-size:52px;font-weight:900;letter-spacing:12px;direction:ltr;color:#ff6f4d" id="room-code">----</div>
+      <p class="sub" id="room-hint">قول للطلاب يفتحوا اللينك ويكتبوا الكود</p>
+      <button class="btn ghost" id="copy-link">📋 انسخ لينك المشاركة</button>
+      <p class="note" id="room-link" style="direction:ltr;word-break:break-all;font-size:13px"></p>
+    </div>
+    <div class="card">
+      <h2 style="font-size:19px">👥 اللاعبين <span class="pill" id="joined-count">٠ من ٦</span></h2>
+      <ul class="players" id="players-list"></ul>
+      <p class="note" id="wait-note">في انتظار باقي اللاعبين…</p>
+      <button class="btn primary big" id="do-start" disabled>ابدأ اللعبة ▶️</button>
+      <p class="note" id="start-note">اللعبة تبدأ لما تدوس «ابدأ» — لازم لاعبين على الأقل.</p>
+    </div>
+  </section>
+
+  <!-- ===== دخول لاعب ===== -->
+  <section class="screen" id="s-join">
+    <div class="card">
+      <h2>🚪 دخول اللعبة</h2>
+      <label>كود الغرفة</label>
+      <input id="join-code" class="code-input" inputmode="numeric" maxlength="4" placeholder="1234">
+      <label>اسمك</label>
+      <input id="join-name" placeholder="اكتب اسمك" maxlength="20">
+      <div class="err" id="join-err"></div>
+      <button class="btn primary big" id="do-join">دخول ✅</button>
+      <button class="btn ghost" id="join-back">رجوع</button>
+    </div>
+  </section>
+
+  <!-- ===== اللعب ===== -->
+  <section class="screen" id="s-play">
+    <div class="hud">
+      <div class="hud-top">
+        <div class="turn" id="turn-bar">دور: —</div>
+        <div class="qcount"><div id="q-count">السؤال ١ من ١٠</div><div id="clock" style="font-size:14px;margin-top:2px">⏱ ٦٠:٠٠</div></div>
+      </div>
+      <div class="scores" id="scores"></div>
+    </div>
+    <div class="qcard">
+      <div class="emoji" id="q-emoji" style="display:none"></div>
+      <div class="qtext" id="q-text"></div>
+      <div class="opts" id="opts"></div>
+      <div class="verdict" id="verdict"></div>
+      <div class="waitbox" id="waitbox" style="display:none"></div>
+    </div>
+  </section>
+
+  <!-- ===== النتايج ===== -->
+  <section class="screen" id="s-results">
+    <div class="card">
+      <h2 style="text-align:center;font-size:24px">🏆 النتايج النهائية</h2>
+      <p class="sub" style="text-align:center" id="res-sub"></p>
+      <div class="podium" id="podium"></div>
+      <div id="log-box" style="margin-top:14px"></div>
+      <button class="btn primary big" id="new-game" style="display:none">🔄 لعبة جديدة</button>
+      <button class="btn ghost" id="res-home">رجوع للبداية</button>
+    </div>
+  </section>
+
+  <div class="toast" id="toast"></div>
+  <div class="status"><span class="dotlive" id="live"></span><span id="live-txt">متصل</span></div>
+</div>
+
+<script>
+// بنك أسئلة — تاني متوسط (الصف الثامن)، ترم أول، منهج Super Goal 2 — الوحدات 1-8 كاملة
+// المصدر: المراجعة النهائية (ياسمين نصر) — كلمات وقواعد الوحدات 1-8 + بنك أسئلة الترم الأول
+// i=المعرف، u=الوحدة، k=نوع السؤال، q=نص السؤال، e=إيموجي (صورة)، o=الاختيارات، a=رقم الإجابة الصحيحة
+const BANK_1 = [
+  {i:"u1_1",u:1,k:"v",q:"The person at the hotel reception desk gives you a ______ for your room.<br><small>موظف الاستقبال في الفندق يعطيك ______ لغرفتك.</small>",e:"🔑",o:["key card","credit card","reservation","form"],a:0},
+  {i:"u1_2",u:1,k:"v",q:"Please ______ this form with your name and address.<br><small>من فضلك ______ هذه الاستمارة باسمك وعنوانك.</small>",e:"📝",o:["spell","greet","fill in","introduce"],a:2},
+  {i:"u1_3",u:1,k:"m",q:"A ______ is a person who travels with a backpack and not much money.<br><small>الـ ______ شخص يسافر بحقيبة ظهر وبنقود قليلة.</small>",e:"🎒",o:["bellhop","backpacker","concierge","participant"],a:1},
+  {i:"u1_4",u:1,k:"m",q:"We ______ someone when we meet them, and we say farewell when we leave.<br><small>نحن ______ الشخص عندما نقابله، ونقول وداعًا عندما نغادر.</small>",o:["greet","spell","raise","fill in"],a:0},
+  {i:"u1_5",u:1,k:"v",q:"My grandfather was ______ in Alexandria in 1950.<br><small>جدي ______ في الإسكندرية سنة ١٩٥٠.</small>",e:"👶",o:["raised","born","greeted","spelled"],a:1},
+  {i:"u1_6",u:1,k:"m",q:"Your ______ is the short name your friends call you.<br><small>الـ ______ هو الاسم القصير الذي يناديك به أصدقاؤك.</small>",e:"🏷️",o:["last name","nickname","address","purpose"],a:1},
+  {i:"u1_7",u:1,k:"g",q:"The hotel has a pool, a gym and a restaurant. These are the hotel’s ______.<br><small>في الفندق مسبح وصالة رياضية ومطعم. هذه هي ______ الفندق.</small>",e:"🏊",o:["facilities","festivals","monuments","budgets"],a:0},
+  {i:"u1_8",u:1,k:"g",q:"______ you here on vacation?<br><small>______ أنت هنا في إجازة؟</small>",o:["Am","Is","Are","Be"],a:2},
+  {i:"u1_9",u:1,k:"g",q:"They ______ from Egypt. They are from Sudan.<br><small>هم ______ من مصر. هم من السودان.</small>",o:["isn't","aren't","not","don't"],a:1},
+  {i:"u1_10",u:1,k:"g",q:"______ is your last name? It is Al-Harbi.<br><small>______ اسم عائلتك؟ إنه الحربي.</small>",o:["Who","What","Where","When"],a:1},
+  {i:"u1_11",u:1,k:"g",q:"The bank is ______ the post office and the restaurant.<br><small>البنك ______ مكتب البريد والمطعم.</small>",o:["between","next","near","on"],a:0},
+  {i:"u1_12",u:1,k:"r",q:"Read: Fahd arrived at the hotel in Abha at eleven o’clock at night. At the reception desk, a friendly clerk asked for his name and his passport. Fahd filled in a short form and paid for two nights with his credit card. How many nights did Fahd pay for?<br><small>اقرأ: وصل فهد إلى الفندق في أبها في الحادية عشرة ليلًا. في مكتب الاستقبال طلب منه الموظف الودود اسمه وجواز سفره. ملأ فهد استمارة قصيرة ودفع لليلتين ببطاقة الائتمان. كم ليلة دفع فهد؟</small>",o:["one","two","three","four"],a:1},
+  {i:"u1_13",u:1,k:"r",q:"Read the same passage: Fahd arrived at the hotel in Abha at eleven o’clock at night. At the reception desk, a friendly clerk asked for his name and his passport. The word clerk means ______.<br><small>اقرأ النص نفسه: وصل فهد إلى الفندق في أبها في الحادية عشرة ليلًا. في مكتب الاستقبال طلب منه الموظف الودود اسمه وجواز سفره. كلمة clerk تعني ______.</small>",o:["a hotel room","a kind of form","a person who works at the reception desk","a kind of bag"],a:2},
+  {i:"u1_14",u:1,k:"p",q:"اختاري الكلمة المناسبة للصورة",e:"🛗",o:["elevator","reception","monument","form"],a:0},
+  {i:"u1_15",u:1,k:"p",q:"اختاري الكلمة المناسبة للصورة",e:"🗿",o:["monument","festival","conference","facilities"],a:0},
+];
+
+const BANK_2 = [
+  {i:"u2_1",u:2,k:"v",q:"A ______ is a film about real people and real events.<br><small>الـ ______ فيلم عن أشخاص حقيقيين وأحداث حقيقية.</small>",e:"🎬",o:["documentary","episode","script","scene"],a:0},
+  {i:"u2_2",u:2,k:"v",q:"The ______ tells the actors what to do in each scene.<br><small>الـ ______ يوجّه الممثلين في كل مشهد.</small>",o:["stuntman","director","crew","actor"],a:1},
+  {i:"u2_3",u:2,k:"v",q:"A ______ does the dangerous actions in a film instead of the actor.<br><small>الـ ______ يقوم بالحركات الخطرة في الفيلم بدلًا من الممثل.</small>",e:"🤸",o:["director","writer","stuntman","participant"],a:2},
+  {i:"u2_4",u:2,k:"v",q:"A ______ lets students join the class from home through the internet.<br><small>الـ ______ يتيح للطلاب حضور الحصة من البيت عبر الإنترنت.</small>",e:"📷",o:["webcam","stunt","balance","studio"],a:0},
+  {i:"u2_5",u:2,k:"m",q:"The opposite of terrible is ______.<br><small>عكس كلمة terrible هي ______.</small>",e:"🌟",o:["excellent","physical","crowded","expensive"],a:0},
+  {i:"u2_6",u:2,k:"g",q:"Look! The baby ______ now.<br><small>انظر! الطفل ______ الآن.</small>",o:["sleep","sleeps","is sleeping","slept"],a:2},
+  {i:"u2_7",u:2,k:"g",q:"What ______ they making in the studio?<br><small>ماذا ______ يصنعون في الاستوديو؟</small>",o:["is","are","do","does"],a:1},
+  {i:"u2_8",u:2,k:"g",q:"______ feed the fish! The food smells bad.<br><small>______ تطعم الأسماك! الطعام رائحته سيئة.</small>",o:["Not","No","Don't","Doesn't"],a:2},
+  {i:"u2_9",u:2,k:"g",q:"The cat is ______ the box. You cannot see it.<br><small>القطة ______ الصندوق. لا تستطيع رؤيتها.</small>",o:["outside","inside","over","on"],a:1},
+  {i:"u2_10",u:2,k:"x",q:"A: Thank you for your help. B: ______.<br><small>أ: شكرًا على مساعدتك. ب: ______.</small>",o:["Not at all","All by myself","You did?","So"],a:0},
+  {i:"u2_11",u:2,k:"g",q:"Please ______ down. The doctor is ready.<br><small>من فضلك ______ . الطبيب جاهز.</small>",o:["sit","to sit","sitting","sits"],a:0},
+  {i:"u2_12",u:2,k:"r",q:"Read: My favourite TV series is a cooking show called Quick Kitchen. Every episode, three cooks make a main course in thirty minutes. Last week the cooks had to use chicken, rice and tomatoes. The cooks have ______ to make a main course.<br><small>اقرأ: برنامجي التلفزيوني المفضل برنامج طبخ اسمه Quick Kitchen. في كل حلقة يعدّ ثلاثة طهاة طبقًا رئيسيًا في ثلاثين دقيقة. الأسبوع الماضي استخدموا الدجاج والأرز والطماطم. الطهاة لديهم ______ لإعداد الطبق الرئيسي.</small>",o:["thirty minutes","one hour","two hours","a whole day"],a:0},
+  {i:"u2_13",u:2,k:"r",q:"Read the same passage: three cooks make a main course in thirty minutes, and one cook made a strange dessert with chocolate and cheese. Who chooses the best dish?<br><small>اقرأ النص نفسه: ثلاثة طهاة يعدّون طبقًا رئيسيًا في ثلاثين دقيقة، وأحدهم أعدّ حلوى غريبة بالشوكولاتة والجبن. من يختار أفضل طبق؟</small>",o:["the director","the cameraman","the cooks","the judges"],a:3},
+  {i:"u2_14",u:2,k:"p",q:"اختاري الكلمة المناسبة للصورة",e:"🥋",o:["karate","studio","script","episode"],a:0},
+  {i:"u2_15",u:2,k:"p",q:"اختاري الكلمة المناسبة للصورة",e:"🎭",o:["actor","director","stuntman","crew"],a:0},
+];
+
+const BANK_3 = [
+  {i:"u3_1",u:3,k:"v",q:"A ______ designs websites and advertisements for companies.<br><small>الـ ______ يصمم المواقع والإعلانات للشركات.</small>",e:"🎨",o:["graphic designer","civil engineer","registered nurse","travel agent"],a:0},
+  {i:"u3_2",u:3,k:"v",q:"She works in a hospital and takes care of patients. She is a ______.<br><small>تعمل في مستشفى وتعتني بالمرضى. هي ______.</small>",e:"👩‍⚕️",o:["pilot","nurse","salesperson","writer"],a:1},
+  {i:"u3_3",u:3,k:"v",q:"A ______ works for a construction company and builds bridges.<br><small>الـ ______ يعمل في شركة مقاولات ويبني الجسور.</small>",e:"🌉",o:["computer programmer","call center representative","civil engineer","travel agent"],a:2},
+  {i:"u3_4",u:3,k:"v",q:"He gets a lot of money every month. He has a good ______.<br><small>يحصل على نقود كثيرة كل شهر. لديه ______ جيد.</small>",e:"💰",o:["deadline","salary","occupation","experiment"],a:1},
+  {i:"u3_5",u:3,k:"m",q:"A ______ is the date when work must be finished.<br><small>الـ ______ هو التاريخ الذي يجب أن ينتهي فيه العمل.</small>",e:"📅",o:["salary","website","deadline","agency"],a:2},
+  {i:"u3_6",u:3,k:"v",q:"My uncle works in a ______ near Jeddah. It makes cars.<br><small>عمي يعمل في ______ قرب جدة. إنه يصنع السيارات.</small>",e:"🏭",o:["factory","agency","gallery","studio"],a:0},
+  {i:"u3_7",u:3,k:"g",q:"My sister ______ a nurse at the hospital.<br><small>أختي ______ ممرضة في المستشفى.</small>",o:["am","are","be","is"],a:3},
+  {i:"u3_8",u:3,k:"g",q:"My father ______ at a big company.<br><small>أبي ______ في شركة كبيرة.</small>",o:["work","working","works","worked"],a:2},
+  {i:"u3_9",u:3,k:"g",q:"A nurse is someone ______ takes care of sick people.<br><small>الممرضة هي شخص ______ يعتني بالمرضى.</small>",o:["which","where","when","who"],a:3},
+  {i:"u3_10",u:3,k:"g",q:"She wants ______ a doctor.<br><small>هي تريد ______ طبيبة.</small>",o:["be","to be","being","is"],a:1},
+  {i:"u3_11",u:3,k:"g",q:"______ does he work? He works in a bank.<br><small>______ يعمل؟ إنه يعمل في بنك.</small>",o:["What","Where","Who","When"],a:1},
+  {i:"u3_12",u:3,k:"r",q:"Read: Sarah is a nurse at a hospital in Jeddah. She works long hours, and her job is often stressful, but she says it is very satisfying. Before that, she was a salesperson in a furniture store. She did not like that job because the salary was low. Why did Sarah leave her old job?<br><small>اقرأ: سارة ممرضة في مستشفى في جدة. تعمل ساعات طويلة، ووظيفتها مرهقة غالبًا، لكنها تقول إنها مُرضية جدًا. قبل ذلك كانت بائعة في متجر أثاث. لم تحب تلك الوظيفة لأن الراتب كان منخفضًا. لماذا تركت سارة وظيفتها القديمة؟</small>",o:["the hours were short","she was sick","she moved to Abha","the salary was low"],a:3},
+  {i:"u3_13",u:3,k:"r",q:"Read the same passage: Sarah is a nurse at a hospital in Jeddah. She takes care of sick children. Now she is studying at college at night. What does Sarah want to be one day?<br><small>اقرأ النص نفسه: سارة ممرضة في مستشفى في جدة، وتعتني بالأطفال المرضى. وهي الآن تدرس في الكلية ليلًا. ماذا تريد سارة أن تكون يومًا ما؟</small>",o:["a psychologist","a salesperson","a teacher","a travel agent"],a:0},
+  {i:"u3_14",u:3,k:"p",q:"اختاري الكلمة المناسبة للصورة",e:"✈️",o:["pilot","nurse","manager","writer"],a:0},
+  {i:"u3_15",u:3,k:"p",q:"اختاري الكلمة المناسبة للصورة",e:"🧑‍💻",o:["computer programmer","travel agent","salesperson","civil engineer"],a:0},
+];
+
+const BANK_4 = [
+  {i:"u4_1",u:4,k:"v",q:"In my ______ I play video games and read books.<br><small>في ______ ألعب ألعاب الفيديو وأقرأ الكتب.</small>",e:"🕐",o:["free time","deadline","purpose","balance"],a:0},
+  {i:"u4_2",u:4,k:"v",q:"My favourite ______ is playing basketball.<br><small>______ المفضل عندي هو لعب كرة السلة.</small>",e:"🎯",o:["occupation","pastime","facility","symptom"],a:1},
+  {i:"u4_3",u:4,k:"v",q:"We play ______ games like chess and Monopoly on rainy days.<br><small>نلعب ألعاب ______ مثل الشطرنج والمونوبولي في الأيام الممطرة.</small>",e:"🎲",o:["video","board","ball","screen"],a:1},
+  {i:"u4_4",u:4,k:"m",q:"The opposite of frequently is ______.<br><small>عكس كلمة frequently هي ______.</small>",o:["always","seldom","usually","often"],a:1},
+  {i:"u4_5",u:4,k:"m",q:"Something that is not safe is ______.<br><small>الشيء غير الآمن يكون ______.</small>",e:"⚠️",o:["unusual","physical","dangerous","excellent"],a:2},
+  {i:"u4_6",u:4,k:"g",q:"______ do you play basketball? Three times a week.<br><small>______ تلعب كرة السلة؟ ثلاث مرات في الأسبوع.</small>",o:["How many","How much","How often","How long"],a:2},
+  {i:"u4_7",u:4,k:"g",q:"I ______ watch TV in the morning. I am too busy.<br><small>أنا ______ أشاهد التلفزيون في الصباح. أنا مشغول جدًا.</small>",o:["always","usually","never","often"],a:2},
+  {i:"u4_8",u:4,k:"g",q:"I enjoy ______ pictures in my free time.<br><small>أستمتع بـ ______ الصور في وقت فراغي.</small>",o:["draw","draws","drawing","to draw"],a:2},
+  {i:"u4_9",u:4,k:"g",q:"He knows how ______.<br><small>هو يعرف كيف ______.</small>",o:["swim","to swim","swims","swimming"],a:1},
+  {i:"u4_10",u:4,k:"v",q:"I ______ at the gym every evening.<br><small>أنا ______ في الصالة الرياضية كل مساء.</small>",e:"🏋️",o:["work out","hang out","fill in","run away"],a:0},
+  {i:"u4_11",u:4,k:"x",q:"The expression I see means ______.<br><small>التعبير I see يعني ______.</small>",o:["I watch","I read","I understand","I look"],a:2},
+  {i:"u4_12",u:4,k:"r",q:"Read: My favourite pastime is playing basketball. I play twice a week, on Monday and Friday. I usually play with my friends at the sports club near my house. Basketball is a very exciting sport, and I always feel happy after a game. How often does the writer play basketball?<br><small>اقرأ: هوايتي المفضلة لعب كرة السلة. ألعب مرتين في الأسبوع، يوم الاثنين ويوم الجمعة. عادةً ألعب مع أصدقائي في النادي الرياضي القريب من بيتي. كرة السلة رياضة مثيرة جدًا، وأشعر دائمًا بالسعادة بعد اللعب. كم مرة يلعب الكاتب كرة السلة؟</small>",o:["once a week","twice a week","three times a week","every day"],a:1},
+  {i:"u4_13",u:4,k:"r",q:"Read the same passage: I usually play with my friends at the sports club near my house. I also watch videos of famous players because I want to learn new skills. Why does the writer watch videos of famous players?<br><small>اقرأ النص نفسه: عادةً ألعب مع أصدقائي في النادي الرياضي القريب من بيتي. وأشاهد أيضًا مقاطع فيديو للاعبين مشهورين لأنني أريد تعلم مهارات جديدة. لماذا يشاهد الكاتب مقاطع اللاعبين المشهورين؟</small>",o:["to learn new skills","to meet his friends","to buy new shoes","to watch the news"],a:0},
+  {i:"u4_14",u:4,k:"p",q:"اختاري الكلمة المناسبة للصورة",e:"🏒",o:["hockey","ice-skating","board games","painting"],a:0},
+  {i:"u4_15",u:4,k:"p",q:"اختاري الكلمة المناسبة للصورة",e:"🎮",o:["video games","board games","hockey","equipment"],a:0},
+];
+
+const BANK_5 = [
+  {i:"u5_1",u:5,k:"v",q:"The ______ comes before the main course.<br><small>الـ ______ يأتي قبل الطبق الرئيسي.</small>",e:"🍽️",o:["dessert","appetizer","menu","sauce"],a:1},
+  {i:"u5_2",u:5,k:"v",q:"We asked for the food ______, so we took it home.<br><small>طلبنا الطعام ______، فأخذناه إلى البيت.</small>",e:"🥡",o:["for here","to go","delivery","order"],a:1},
+  {i:"u5_3",u:5,k:"v",q:"Chicken cooked over fire is ______ chicken.<br><small>الدجاج المطهو على النار هو دجاج ______.</small>",e:"🔥",o:["steamed","fried","grilled","roasted"],a:2},
+  {i:"u5_4",u:5,k:"m",q:"A ______ is a list of the food and drinks you can order.<br><small>الـ ______ قائمة بالطعام والشراب الذي يمكنك طلبه.</small>",e:"📋",o:["menu","dessert","salad","sauce"],a:0},
+  {i:"u5_5",u:5,k:"g",q:"There isn’t ______ juice in the fridge.<br><small>لا يوجد ______ عصير في الثلاجة.</small>",o:["a","any","an","some"],a:1},
+  {i:"u5_6",u:5,k:"g",q:"Would you like ______ tea?<br><small>هل ترغب في ______ شاي؟</small>",o:["any","a","an","some"],a:3},
+  {i:"u5_7",u:5,k:"g",q:"I’d like a ______ of water, please.<br><small>أريد ______ ماء، من فضلك.</small>",o:["piece","bowl","slice","glass"],a:3},
+  {i:"u5_8",u:5,k:"g",q:"The soup is ______ salty. Do not add more salt.<br><small>الشوربة ______ مالحة. لا تضف مزيدًا من الملح.</small>",o:["too many","too","enough","many"],a:1},
+  {i:"u5_9",u:5,k:"g",q:"There are ______ carrots in the soup. I do not like it.<br><small>يوجد ______ جزر في الشوربة. لا أحبها.</small>",o:["too much","too","enough","too many"],a:3},
+  {i:"u5_10",u:5,k:"g",q:"A: ______? B: Yes, I’d like the grilled chicken, please.<br><small>أ: ______؟ ب: نعم، أريد الدجاج المشوي من فضلك.</small>",e:"🧾",o:["May I take your order","How much is it","Where is the menu","What is the matter"],a:0},
+  {i:"u5_11",u:5,k:"r",q:"Read: Last night my family went to a restaurant. My father ordered grilled chicken with rice. My mother had a salad with cucumbers and tomatoes. I ordered shrimp with a spicy sauce, and we all shared a cheesecake for dessert. What did the writer order?<br><small>اقرأ: ليلة أمس ذهبت عائلتي إلى مطعم. طلب أبي دجاجًا مشويًا مع الأرز، وأخذت أمي سلطة بالخيار والطماطم. طلبت أنا جمبري مع صلصة حارة، وشاركنا جميعًا في تشيز كيك على الحلوى. ماذا طلب الكاتب؟</small>",o:["grilled chicken with rice","a salad with cucumbers","shrimp with a spicy sauce","a cheesecake"],a:2},
+  {i:"u5_12",u:5,k:"r",q:"Read the same passage: My mother had a salad with cucumbers and tomatoes. I ordered shrimp with a spicy sauce, and we all shared a cheesecake for dessert. What did the family share for dessert?<br><small>اقرأ النص نفسه: أخذت أمي سلطة بالخيار والطماطم، وطلبت أنا جمبري مع صلصة حارة، وشاركنا جميعًا في تشيز كيك على الحلوى. ماذا شاركت العائلة على الحلوى؟</small>",o:["a cheesecake","an apple pie","a salad","some soup"],a:0},
+  {i:"u5_13",u:5,k:"p",q:"اختاري الكلمة المناسبة للصورة",e:"🍤",o:["shrimp","steak","salad","sauce"],a:0},
+  {i:"u5_14",u:5,k:"p",q:"اختاري الكلمة المناسبة للصورة",e:"🍰",o:["cheesecake","apple pie","salad","carrots"],a:0},
+  {i:"u5_15",u:5,k:"g",q:"There ______ any milk in the fridge. We need to buy some.<br><small>لا يوجد أي لبن في الثلاجة. لازم نشتري.</small>",o:["isn't","aren't","not","don't"],a:0},
+];
+
+const BANK_6 = [
+  {i:"u6_1",u:6,k:"v",q:"We looked at old paintings in the ______ of the museum.<br><small>نظرنا إلى لوحات قديمة في ______ المتحف.</small>",e:"🖼️",o:["gallery","stadium","newsstand","factory"],a:0},
+  {i:"u6_2",u:6,k:"v",q:"A ______ is a very large animal that lived millions of years ago.<br><small>الـ ______ حيوان ضخم جدًا عاش قبل ملايين السنين.</small>",e:"🦖",o:["monument","dinosaur","participant","truck"],a:1},
+  {i:"u6_3",u:6,k:"v",q:"The guide showed us an ______ of old coins in the museum.<br><small>أرانا المرشد ______ عن النقود القديمة في المتحف.</small>",e:"🏺",o:["exhibit","elevator","appetizer","episode"],a:0},
+  {i:"u6_4",u:6,k:"m",q:"The expression out of this world means ______.<br><small>التعبير out of this world يعني ______.</small>",e:"🌌",o:["very bad","far away","excellent","expensive"],a:2},
+  {i:"u6_5",u:6,k:"g",q:"The museum ______ closed yesterday.<br><small>المتحف ______ مغلقًا أمس.</small>",o:["was","were","is","are"],a:0},
+  {i:"u6_6",u:6,k:"g",q:"They ______ at home last night. They didn’t come.<br><small>هم ______ في البيت ليلة أمس. لم يأتوا.</small>",o:["wasn't","weren't","aren't","isn't"],a:1},
+  {i:"u6_7",u:6,k:"g",q:"What ______ the exhibits like? They were fantastic.<br><small>كيف ______ المعروضات؟ كانت رائعة.</small>",o:["was","were","is","are"],a:1},
+  {i:"u6_8",u:6,k:"g",q:"The exhibit was ______ interesting. Everyone enjoyed it.<br><small>كان المعرض ______ مثيرًا للاهتمام. الجميع استمتع به.</small>",o:["absolutely","very","completely","totally"],a:1},
+  {i:"u6_9",u:6,k:"g",q:"The new stadium is ______ enormous.<br><small>الملعب الجديد ______ ضخم.</small>",o:["very","quite","absolutely","pretty"],a:2},
+  {i:"u6_10",u:6,k:"x",q:"A: I lost my ticket for the museum. B: ______.<br><small>أ: أضعت تذكرتي المتحف. ب: ______.</small>",o:["That’s too bad","You did?","Out of this world","Have a nice stay"],a:0},
+  {i:"u6_11",u:6,k:"r",q:"Read: Last week my class visited the new science museum in Riyadh. Our guide was a young woman who knew a lot about space. First, we looked at a real space shuttle and a model of the planet Mars. Then we watched a short film about the first astronauts. What did the class see first?<br><small>اقرأ: الأسبوع الماضي زار صفي متحف العلوم الجديد في الرياض. كانت مرشدتنا شابة تعرف الكثير عن الفضاء. في البداية نظرنا إلى مكوك فضائي حقيقي ومجسّم لكوكب المريخ، ثم شاهدنا فيلمًا قصيرًا عن أول رواد الفضاء. ماذا رأى الصف أولًا؟</small>",o:["a short film about astronauts","a real space shuttle and a model of Mars","a telephone from 1950","a very heavy computer"],a:1},
+  {i:"u6_12",u:6,k:"r",q:"Read the same passage: After that, we went to the gallery of old technology. There was a telephone from 1950 and a very heavy computer. We stayed for three hours, and I bought a small dinosaur for my sister. How long did the class stay at the museum?<br><small>اقرأ النص نفسه: بعد ذلك ذهبنا إلى صالة التقنية القديمة. كان هناك هاتف من عام ١٩٥٠ وحاسوب ثقيل جدًا. بقينا ثلاث ساعات، واشتريت ديناصورًا صغيرًا لأختي. كم بقى الصف في المتحف؟</small>",o:["one hour","two hours","three hours","a whole day"],a:2},
+  {i:"u6_13",u:6,k:"p",q:"اختاري الكلمة المناسبة للصورة",e:"🦕",o:["dinosaur","exhibit","ticket","guide"],a:0},
+  {i:"u6_14",u:6,k:"p",q:"اختاري الكلمة المناسبة للصورة",e:"🏟️",o:["stadium","gallery","museum","studio"],a:0},
+  {i:"u6_15",u:6,k:"m",q:"ما معنى كلمة <b>crowded</b>؟",e:"👥",o:["مزدحم","هادئ","فارغ","قديم"],a:0},
+];
+
+const BANK_7 = [
+  {i:"u7_1",u:7,k:"v",q:"A person who saw the accident and spoke to the police is a ______.<br><small>الشخص الذي رأى الحادث وتحدث إلى الشرطة هو ______.</small>",e:"👀",o:["witness","owner","guide","driver"],a:0},
+  {i:"u7_2",u:7,k:"v",q:"You must stop when the ______ is red.<br><small>يجب أن تتوقف عندما تكون ______ حمراء.</small>",e:"🚥",o:["stop sign","traffic light","newsstand","corner"],a:1},
+  {i:"u7_3",u:7,k:"m",q:"Nobody was hurt in the accident, so everyone was ______.<br><small>لم يُصب أحد في الحادث، لذلك كان الجميع ______.</small>",e:"😌",o:["angry","worried","relieved","nervous"],a:2},
+  {i:"u7_4",u:7,k:"v",q:"He is only seventeen, so he does not have a ______ yet.<br><small>عمره سبعة عشر عامًا فقط، لذلك ليس لديه ______ بعد.</small>",e:"🪪",o:["credit card","driver’s license","key card","ticket"],a:1},
+  {i:"u7_5",u:7,k:"g",q:"There ______ an accident near my house last night.<br><small>______ حادث قرب بيتي ليلة أمس.</small>",o:["were","is","was","are"],a:2},
+  {i:"u7_6",u:7,k:"g",q:"There ______ many cars in the street yesterday.<br><small>______ سيارات كثيرة في الشارع أمس.</small>",o:["was","were","is","are"],a:1},
+  {i:"u7_7",u:7,k:"g",q:"We ______ a dinosaur skeleton at the museum yesterday.<br><small>نحن ______ هيكل ديناصور في المتحف أمس.</small>",o:["see","sees","saw","seeing"],a:2},
+  {i:"u7_8",u:7,k:"g",q:"She came to Saudi Arabia two years ______.<br><small>جاءت إلى السعودية ______ سنتين.</small>",o:["before","later","since","ago"],a:3},
+  {i:"u7_9",u:7,k:"g",q:"I was tired, ______ I went to bed early.<br><small>كنت متعبًا، ______ ذهبت إلى النوم مبكرًا.</small>",o:["because","so","but","or"],a:1},
+  {i:"u7_10",u:7,k:"g",q:"Most accidents happen ______ people don’t pay attention.<br><small>معظم الحوادث تحدث ______ الناس لا ينتبهون.</small>",o:["so","because","but","or"],a:1},
+  {i:"u7_11",u:7,k:"r",q:"Read: On Thursday afternoon, a small accident happened at the corner of King Street and Park Road. A boy on a bicycle went through a red traffic light, and a taxi hit the back wheel of the bike. Nobody was hurt, but the boy was very scared. What hit the bicycle?<br><small>اقرأ: بعد ظهر يوم الخميس وقع حادث صغير عند ناصية شارع الملك وطريق الحديقة. عبر ولد على دراجة إشارة مرور حمراء، فاصطدمت سيارة أجرة بالعجلة الخلفية للدراجة. لم يُصب أحد، لكن الولد كان خائفًا جدًا. ما الذي اصطدم بالدراجة؟</small>",o:["a bus","a taxi","a truck","a police car"],a:1},
+  {i:"u7_12",u:7,k:"r",q:"Read the same passage: Nobody was hurt, but the boy was very scared. Two witnesses spoke to the police officer. The police officer wrote a report and told the boy to stop at a red light. How many witnesses spoke to the police officer?<br><small>اقرأ النص نفسه: لم يُصب أحد، لكن الولد كان خائفًا جدًا. تحدث شاهدان إلى ضابط الشرطة. كتب الضابط تقريرًا وقال للولد إن عليه التوقف عند الإشارة الحمراء. كم شاهدًا تحدث إلى ضابط الشرطة؟</small>",o:["one","two","three","four"],a:1},
+  {i:"u7_13",u:7,k:"p",q:"اختاري الكلمة المناسبة للصورة",e:"🚦",o:["traffic light","stop sign","motorcycle","truck"],a:0},
+  {i:"u7_14",u:7,k:"p",q:"اختاري الكلمة المناسبة للصورة",e:"🏍️",o:["motorcycle","truck","street","corner"],a:0},
+  {i:"u7_15",u:7,k:"g",q:"There ______ a stop sign at the corner, so the driver did not stop.<br><small>ما كانش في لافتة توقف عند الناصية، فالسواق ما وقفش.</small>",o:["wasn't","weren't","isn't","aren't"],a:0},
+];
+
+const BANK_8 = [
+  {i:"u8_1",u:8,k:"v",q:"She has a ______ and a runny nose. She is sick.<br><small>عندها ______ وأنف سائل. إنها مريضة.</small>",e:"🤧",o:["cold","cough","headache","toothache"],a:0},
+  {i:"u8_2",u:8,k:"v",q:"The doctor wrote a ______ for some medicine.<br><small>كتب الطبيب ______ لبعض الدواء.</small>",e:"📄",o:["ticket","prescription","menu","script"],a:1},
+  {i:"u8_3",u:8,k:"m",q:"A ______ is something in your body that shows you are ill.<br><small>الـ ______ شيء في جسمك يدل على أنك مريض.</small>",e:"🤒",o:["symptom","medicine","pill","advice"],a:0},
+  {i:"u8_4",u:8,k:"v",q:"My tooth hurts. I should go to the ______.<br><small>سني تؤلمني. يجب أن أذهب إلى ______.</small>",e:"🪥",o:["driver","dentist","writer","bellhop"],a:1},
+  {i:"u8_5",u:8,k:"g",q:"You ______ eat a lot of candy. It is bad for your teeth.<br><small>أنت ______ تأكل حلوى كثيرة. إنها مضرة لأسنانك.</small>",o:["should","must","shouldn’t","mustn’t"],a:2},
+  {i:"u8_6",u:8,k:"g",q:"My brother has a toothache. He ______ go to the dentist.<br><small>أخي عنده ألم أسنان. هو ______ يذهب إلى طبيب الأسنان.</small>",o:["shouldn’t","doesn’t","not","should"],a:3},
+  {i:"u8_7",u:8,k:"g",q:"______ you have a headache, take an aspirin.<br><small>______ يصيبك صداع، تناول قرص أسبرين.</small>",o:["What","Which","Who","When"],a:3},
+  {i:"u8_8",u:8,k:"g",q:"A: I am a careful driver. B: So ______ I.<br><small>أ: أنا سائق حذر. ب: وأنا ______.</small>",o:["do","did","am","is"],a:2},
+  {i:"u8_9",u:8,k:"g",q:"A: I don’t like coffee. B: Neither ______ I.<br><small>أ: لا أحب القهوة. ب: وأنا ______.</small>",o:["am","did","does","do"],a:3},
+  {i:"u8_10",u:8,k:"g",q:"When I ______ the flu, I stayed in bed.<br><small>عندما ______ بالإنفلونزا، بقيت في السرير.</small>",o:["have","has","had","having"],a:2},
+  {i:"u8_11",u:8,k:"r",q:"Read: Omar did not go to school on Sunday. He had a high temperature and a sore throat, and his head hurt. His mother took him to the doctor. The doctor said, You have the flu. You should stay in bed and drink a lot of water. What did the doctor say Omar had?<br><small>اقرأ: لم يذهب عمر إلى المدرسة يوم الأحد. كانت حرارته مرتفعة وحلقه ملتهبًا ورأسه يؤلمه. أخذته أمه إلى الطبيب. قال الطبيب: عندك إنفلونزا. يجب أن تبقى في السرير وتشرب ماءً كثيرًا. ماذا قال الطبيب إن عمر عنده؟</small>",o:["a broken arm","the flu","a toothache","an earache"],a:1},
+  {i:"u8_12",u:8,k:"r",q:"Read the same passage: The doctor said, You have the flu. You should stay in bed and drink a lot of water. You shouldn’t go out for three days. Omar was sad because he wanted to play football with his friends. How long shouldn’t Omar go out?<br><small>اقرأ النص نفسه: قال الطبيب: عندك إنفلونزا. يجب أن تبقى في السرير وتشرب ماءً كثيرًا، ولا يجب أن تخرج لمدة ثلاثة أيام. حزن عمر لأنه أراد أن يلعب كرة القدم مع أصدقائه. كم يومًا لا يجب أن يخرج عمر؟</small>",o:["one day","two days","three days","a week"],a:2},
+  {i:"u8_13",u:8,k:"p",q:"اختاري الكلمة المناسبة للصورة",e:"🦷",o:["toothache","headache","earache","stomachache"],a:0},
+  {i:"u8_14",u:8,k:"p",q:"اختاري الكلمة المناسبة للصورة",e:"💊",o:["pills","symptom","advice","dentist"],a:0},
+  {i:"u8_15",u:8,k:"g",q:"My ______ hurts. I have a headache.<br><small>رأسي يؤلمني. عندي صداع.</small>",o:["head","nose","neck","back"],a:0},
+];
+
+var BANK = [].concat(BANK_1,BANK_2,BANK_3,BANK_4,BANK_5,BANK_6,BANK_7,BANK_8);
+
+/* ================= لعبة الإنجليزي — تاني متوسط ترم أول ================= */
+var COLORS = ['#e8505b','#f2994a','#27ae60','#2d9cdb','#9b51e0','#e91e8c'];
+var AVATARS = ['🦊','🐼','🐰','🐨','🦄','🐯'];
+var S = { room:null, token:null, admin:false, me:null, st:null, busy:false, timer:null, clock:null, off:0, answered:-1, lastQid:null, forceResult:false };
+
+function $(id){ return document.getElementById(id); }
+function show(id){ var els=document.querySelectorAll('.screen'); for(var i=0;i<els.length;i++) els[i].classList.remove('on'); $(id).classList.add('on'); window.scrollTo(0,0); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+function ar(n){ return String(n).replace(/[0-9]/g,function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+function toast(msg){ var t=$('toast'); t.textContent=msg; t.classList.add('on'); setTimeout(function(){ t.classList.remove('on'); },2600); }
+function err(id,msg){ var e=$(id); if(!msg){ e.classList.remove('on'); e.textContent=''; return;} e.textContent=msg; e.classList.add('on'); }
+
+/* ---------- الاتصال بالسيرفر ---------- */
+/* توحيد صيغة رسائل السيرفر لتكون محايدة للجنسين */
+function fixMsg(m){
+  m = String(m==null ? '' : m);
+  return m
+    .replace(/اتأكدي/g,'اتأكد')
+    .replace(/اكتبي/g,'اكتب')
+    .replace(/اسألي المعلمة تبدأ/g,'اطلب من المعلم/المعلمة يبدأ')
+    .replace(/لاعبات/g,'لاعبين')
+    .replace(/المعلمة/g,'المعلم/المعلمة');
+}
+
+function rpc(action, payload){
+  if(window.__API__){
+    var url = window.__API__ + '?api=' + encodeURIComponent(action) + '&data=' + encodeURIComponent(JSON.stringify(payload||{}));
+    return fetch(url, {method:'GET', redirect:'follow'}).then(function(r){ return r.json(); }).then(function(d){
+      if(d && d.error) throw new Error(fixMsg(d.error));
+      return d;
+    });
+  }
+  return new Promise(function(resolve, reject){
+    if(!(window.google && google.script && google.script.run)){
+      reject(new Error('لا يوجد اتصال بالسيرفر'));
+      return;
+    }
+    google.script.run
+      .withSuccessHandler(function(txt){
+        var d; try { d = JSON.parse(txt); } catch(e){ reject(new Error('رد غير مفهوم')); return; }
+        if(d && d.error){ reject(new Error(fixMsg(d.error))); return; }
+        resolve(d);
+      })
+      .withFailureHandler(function(e){ reject(new Error(fixMsg((e && e.message) || 'انقطع الاتصال'))); })
+      .api(action, JSON.stringify(payload || {}));
+  });
+}
+
+function store(k,v){
+  try{
+    var s = (k.indexOf('q8_admin') === 0) ? localStorage : sessionStorage;
+    if(v===undefined) return s.getItem(k);
+    if(v===null) s.removeItem(k); else s.setItem(k,v);
+  }catch(e){ return null; }
+}
+
+/* ---------- التشغيل ---------- */
+function boot(){
+  var done = false;
+  function go(roomParam){
+    if(done) return; done = true;
+    var roomFromUrl = String(roomParam||'').replace(/\D/g,'').slice(0,4);
+    var savedRoom = store('q8_room');
+    var savedTok = store('q8_token') || (roomFromUrl ? store('q8_admin_'+roomFromUrl) : null);
+    if(roomFromUrl && savedTok && (savedRoom === roomFromUrl || store('q8_admin_'+roomFromUrl))){
+      S.room = roomFromUrl; S.token = savedTok;
+      resume();
+      return;
+    }
+    if(roomFromUrl){ $('join-code').value = roomFromUrl; show('s-join'); return; }
+    show('s-home');
+  }
+  var injected = String(window.__ROOM__||'').replace(/\D/g,'');
+  try{
+    if(window.google && google.script && google.script.url && google.script.url.getLocation){
+      google.script.url.getLocation(function(loc){
+        var r = (loc && loc.parameter && loc.parameter.room) || injected;
+        go(r);
+      });
+      setTimeout(function(){ go(injected || (new URLSearchParams(location.search).get('room')||'')); }, 2000);
+      return;
+    }
+  }catch(e){}
+  go(injected || (new URLSearchParams(location.search).get('room')||''));
+}
+
+function resume(){
+  show('s-room');
+  rpc('state',{room:S.room, token:S.token}).then(function(st){
+    S.st = st; applyState(true);
+  }).catch(function(e){ store('q8_room',null); store('q8_token',null); S.room=null; S.token=null; show('s-home'); });
+}
+
+/* ---------- إنشاء غرفة ---------- */
+var cPlayers = 3;
+var TOTAL_QUESTIONS = 100;
+function bindCreate(){
+  $('go-create').onclick = function(){ show('s-create'); syncCreateNote(); };
+  $('go-join').onclick = function(){ show('s-join'); };
+  $('create-back').onclick = function(){ show('s-home'); };
+  $('join-back').onclick = function(){ show('s-home'); };
+  var pc = $('chips-players').querySelectorAll('.chip');
+  for(var i=0;i<pc.length;i++) (function(b){ b.onclick=function(){ cPlayers=+b.dataset.n; for(var j=0;j<pc.length;j++) pc[j].classList.toggle('sel', pc[j]===b); syncCreateNote(); }; })(pc[i]);
+  $('do-create').onclick = doCreate;
+}
+function syncCreateNote(){
+  var n = cPlayers, base = Math.floor(TOTAL_QUESTIONS / n), extra = TOTAL_QUESTIONS % n;
+  var txt;
+  if(extra === 0){
+    txt = ar(TOTAL_QUESTIONS)+' سؤال — '+ar(base)+' لكل لاعب ('+ar(n)+' لاعبين)';
+  } else {
+    txt = ar(TOTAL_QUESTIONS)+' سؤال — '+ar(base+1)+' لـ'+ar(extra)+' لاعبين و'+ar(base)+' للباقي ('+ar(n)+' لاعبين)';
+  }
+  $('create-note').textContent = txt;
+}
+
+function pickSlots(need){
+  // توزيع متوازن على الوحدات: نلف على الوحدات وناخد سؤال منها بالتبادل
+  var byUnit = {};
+  BANK.forEach(function(q){ (byUnit[q.u] = byUnit[q.u]||[]).push(q); });
+  var units = Object.keys(byUnit);
+  units.forEach(function(u){ shuffleIn(byUnit[u]); });
+  var idx = {}; units.forEach(function(u){ idx[u]=0; });
+  var out = [], guard=0;
+  while(out.length < need && guard < 8000){
+    guard++;
+    var order = units.slice(); shuffleIn(order);
+    for(var i=0;i<order.length && out.length<need;i++){
+      var u=order[i];
+      if(idx[u] < byUnit[u].length) out.push(byUnit[u][idx[u]++]);
+    }
+  }
+  return out.map(function(q){ return { id:q.i, a:q.a }; });
+}
+function shuffleIn(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } }
+
+function doCreate(){
+  err('create-err','');
+  var btn = $('do-create'); btn.disabled = true;
+  rpc('create',{ maxPlayers:cPlayers }).then(function(d){
+    S.room = d.room; S.token = d.token; S.admin = true;
+    store('q8_room', d.room); store('q8_admin_'+d.room, d.token);
+    $('room-code').textContent = d.room;
+    $('room-link').textContent = d.link;
+    show('s-room');
+    startPolling();
+  }).catch(function(e){
+    err('create-err', e.message || 'تعذّر إنشاء الغرفة');
+  }).then(function(){ btn.disabled=false; });
+}
+
+/* ---------- دخول لاعب ---------- */
+function bindJoin(){
+  $('do-join').onclick = function(){
+    err('join-err','');
+    var code = ($('join-code').value||'').replace(/\D/g,'');
+    var name = ($('join-name').value||'').trim();
+    if(code.length!==4){ err('join-err','اكتب كود الغرفة (٤ أرقام)'); return; }
+    if(name.length<2){ err('join-err','اكتب اسمك'); return; }
+    var btn=$('do-join'); btn.disabled=true;
+    rpc('join',{ room:code, name:name }).then(function(d){
+      S.room = code; S.token = d.token; S.admin = !!d.admin;
+      store('q8_room', code); store('q8_token', d.token);
+      show('s-room');
+      startPolling();
+    }).catch(function(e){
+      err('join-err', e.message || 'تعذّر الدخول');
+    }).then(function(){ btn.disabled=false; });
+  };
+}
+
+/* ---------- polling ---------- */
+function startPolling(){
+  stopPolling();
+  poll();
+  S.timer = setInterval(poll, 1500);
+  if(!S.clock) S.clock = setInterval(tickClock, 500);
+}
+function stopPolling(){ if(S.timer){ clearInterval(S.timer); S.timer=null; } }
+function poll(){
+  if(!S.room || S.busy) return;
+  rpc('state',{ room:S.room, token:S.token }).then(function(st){
+    S.st = st; S.off = st.serverNow - Date.now();
+    setLive(true); applyState(false);
+  }).catch(function(){ setLive(false); });
+}
+function setLive(ok){
+  $('live').className = 'dotlive' + (ok?'':' off');
+  $('live-txt').textContent = ok ? 'متصل' : 'بنحاول نتصل…';
+}
+
+function myIndex(st){ if(!st || !st.me) return -1; return st.me.index; }
+
+function applyState(first){
+  var st = S.st; if(!st) return;
+  if(st.status === 'lobby'){
+    show('s-room'); renderLobby();
+  } else if(st.status === 'playing'){
+    if($('s-play').classList.contains('on') === false) show('s-play');
+    renderPlay();
+  } else if(st.status === 'done'){
+    show('s-results'); renderResults();
+  }
+}
+
+/* ---------- اللوبي ---------- */
+function shareLink(room){
+  var base = location.origin + location.pathname;
+  return base + '?room=' + room;
+}
+function renderLobby(){
+  var st = S.st;
+  $('room-code').textContent = st.room;
+  $('room-link').textContent = shareLink(st.room);
+  $('joined-count').textContent = ar(st.players.length)+' من '+ar(st.maxPlayers);
+  var ul = $('players-list'); ul.innerHTML='';
+  st.players.forEach(function(p,i){
+    var li = document.createElement('li');
+    li.innerHTML = '<span class="dot" style="background:'+COLORS[i%6]+'"></span><span>'+AVATARS[i%6]+' '+esc(p.name)+'</span><span class="tick">✓</span>';
+    ul.appendChild(li);
+  });
+  for(var i=st.players.length;i<st.maxPlayers;i++){
+    var li2=document.createElement('li'); li2.className='waiting';
+    li2.innerHTML='<span class="dot" style="background:#ddd"></span><span>في انتظار باقي اللاعبين…</span>';
+    ul.appendChild(li2);
+  }
+  var isAdmin = !!(st.me && st.me.admin);
+  $('do-start').style.display = isAdmin ? 'block' : 'none';
+  $('start-note').style.display = isAdmin ? 'block' : 'none';
+  $('copy-link').style.display = isAdmin ? 'block' : 'none';
+  $('do-start').disabled = st.players.length < 2;
+  $('wait-note').textContent = st.players.length < 2 ? 'محتاجين لاعبين على الأقل.' : 'كل اللاعبين دخلوا؟ اضغط «ابدأ اللعبة».';
+  if(isAdmin) $('do-start').onclick = doStart;
+}
+
+function doStart(){
+  var st = S.st;
+  var slots = pickSlots(TOTAL_QUESTIONS);
+  var btn=$('do-start'); btn.disabled = true;
+  rpc('start',{ room:S.room, token:S.token, slots:slots }).then(function(){
+    poll();
+  }).catch(function(e){ toast(e.message||'تعذّر البدء'); btn.disabled=false; });
+}
+
+/* ---------- اللعب ---------- */
+function qById(id){ for(var i=0;i<BANK.length;i++) if(BANK[i].i===id) return BANK[i]; return null; }
+
+function renderPlay(){
+  var st = S.st;
+  var me = myIndex(st);
+  var turn = st.turn;               // {index, name, qid, a, playerIndex}
+  var total = st.total, idx = st.idx;
+  var p = st.players[turn.playerIndex] || {name:'—'};
+  var col = COLORS[turn.playerIndex%6];
+
+  var tb = $('turn-bar');
+  tb.textContent = (turn.playerIndex===me) ? 'دورك يا '+p.name+'! ✨' : 'دور: '+p.name;
+  tb.style.background = col;
+  $('q-count').textContent = 'السؤال '+ar(idx+1)+' من '+ar(total);
+
+  // الدرجات
+  var sc = $('scores'); sc.innerHTML='';
+  st.players.forEach(function(pl,i){
+    var d=document.createElement('div');
+    d.className='sc'+(i===me?' me':'');
+    d.style.color = COLORS[i%6];
+    d.innerHTML='<span class="dot" style="background:'+COLORS[i%6]+'"></span><span style="color:#2b2b3a">'+AVATARS[i%6]+' '+esc(pl.name)+'</span><b style="color:'+COLORS[i%6]+'">'+ar(pl.score)+'</b>';
+    sc.appendChild(d);
+  });
+
+  // السؤال
+  var q = qById(turn.qid);
+  var perm = permFor(st.seed, turn.qid);
+  var opts = perm.map(function(o){ return q.o[o]; });
+  $('q-text').innerHTML = q.q;
+  var em = $('q-emoji');
+  if(q.e){ em.textContent = q.e; em.style.display='block'; } else { em.style.display='none'; }
+
+  var reveal = st.reveal && st.reveal.until > st.serverNow;
+  var box = $('opts'); box.innerHTML='';
+  box.className = 'opts' + (reveal || turn.playerIndex!==me ? ' locked':'') + (turn.playerIndex!==me ? ' readonly':'');
+
+  var correctDisp = reveal ? perm.indexOf(st.reveal.answerIndex) : -1;
+  opts.forEach(function(text, i){
+    var b = document.createElement('button');
+    b.className='opt';
+    b.innerHTML = '<span class="n">'+ar(i+1)+'</span><span>'+esc(text)+'</span>' + ((turn.playerIndex!==me && !reveal) ? '<span class="lock">🔒</span>' : '');
+    if(reveal){
+      var chosen = st.reveal.choice;
+      if(i === correctDisp) b.classList.add('right');
+      else if(i === chosen) b.classList.add('wrong');
+    }
+    b.onclick = function(){ if(!reveal && turn.playerIndex===me) answer(i, perm[i]); };
+    box.appendChild(b);
+  });
+
+  var v = $('verdict'), w = $('waitbox');
+  if(reveal){
+    var ok = st.reveal.correct;
+    v.className = 'verdict on ' + (ok?'ok':'no');
+    v.innerHTML = ok ? '✓ صح كده! برافو 🎉' : '✗ للأسف، الإجابة الصحيحة: <b>'+esc(q.o[st.reveal.answerIndex])+'</b>';
+    w.style.display='none';
+  } else if(turn.playerIndex !== me){
+    v.className='verdict'; v.innerHTML='';
+    w.style.display='block';
+    w.innerHTML = '⏳ دور '+esc(p.name)+' — السؤال والاختيارات ظاهرة للكل، والإجابة على '+esc(p.name)+' بس';
+  } else {
+    v.className='verdict'; v.innerHTML='';
+    w.style.display='none';
+  }
+  tickClock();
+}
+
+function answer(displayIndex, origIndex){
+  var st = S.st;
+  var box = $('opts');
+  box.classList.add('locked');
+  var btns = box.querySelectorAll('.opt');
+  for(var i=0;i<btns.length;i++) btns[i].disabled = true;
+  S.busy = true;
+  rpc('answer',{ room:S.room, token:S.token, choice:origIndex }).then(function(){
+    S.busy = false; poll();
+  }).catch(function(e){
+    S.busy = false; toast(e.message || 'مش عارفين نسجل الإجابة'); poll();
+  });
+}
+
+function tickClock(){
+  var st = S.st; if(!st || !st.startedAt) { return; }
+  var now = Date.now() + (S.off||0);
+  var left = Math.max(0, st.startedAt + st.durationMs - now);
+  var m = Math.floor(left/60000), s = Math.floor((left%60000)/1000);
+  $('clock').textContent = '⏱ ' + ar(('0'+m).slice(-2)) + ':' + ar(('0'+s).slice(-2));
+  if(left<=0 && st.status==='playing'){ poll(); }
+}
+
+/* ---------- النتايج ---------- */
+function renderResults(){
+  var st = S.st;
+  var list = st.results || [];
+  var medals = ['🥇','🥈','🥉'];
+  var pod = $('podium'); pod.innerHTML='';
+  list.forEach(function(r,i){
+    var col = COLORS[r.index%6];
+    var d = document.createElement('div');
+    d.className = 'rank' + (r.rank===1?' first':'');
+    d.style.animation = 'pop .3s ease '+(i*0.08)+'s both';
+    d.innerHTML =
+      '<div class="medal">'+(r.rank<=3?medals[r.rank-1]:'<span style="font-size:20px;color:#bbb">'+ar(r.rank)+'</span>')+'</div>'+
+      '<div style="flex:1">'+
+        '<div class="nm" style="color:'+col+'">'+AVATARS[r.index%6]+' '+esc(r.name)+'</div>'+
+        '<div class="bar"><i style="width:'+r.pct+'%;background:'+col+'"></i></div>'+
+      '</div>'+
+      '<div class="val" style="color:'+col+'"><b>'+ar(r.score)+'</b><span>من '+ar(r.total)+' · '+ar(r.pct)+'%</span></div>';
+    pod.appendChild(d);
+  });
+  $('res-sub').textContent = st.finishReason==='time' ? 'خلص وقت اللعبة ⏰ — دي النتايج لحد دلوقتي' : 'كل اللاعبين خلصوا أسئلتهم 🎉';
+  var isAdmin = !!(st.me && st.me.admin);
+  $('new-game').style.display = isAdmin ? 'block' : 'none';
+  $('new-game').onclick = function(){
+    var slots = pickSlots(TOTAL_QUESTIONS);
+    rpc('newgame',{ room:S.room, token:S.token, slots:slots }).then(function(){ S.forceResult=false; poll(); })
+      .catch(function(e){ toast(e.message||'تعذّر بدء لعبة جديدة'); });
+  };
+  renderLog(st);
+}
+
+function resultsText(st){
+  var lines = ['نتايج لعبة الإنجليزي — تاني متوسط ترم أول'];
+  (st.results||[]).forEach(function(r){
+    lines.push(ar(r.rank)+') '+r.name+' — '+ar(r.score)+' من '+ar(r.total)+' ('+ar(r.pct)+'%)');
+  });
+  return lines.join('\n');
+}
+
+function renderLog(st){
+  var box = $('log-box');
+  if(st.logged){
+    box.innerHTML = '<div class="waitbox" style="background:#e9f9f1;color:#177a4d">✅ النتايج اتسجلت في شيت «نتائج الاختبار»</div>';
+    return;
+  }
+  var txt = resultsText(st);
+  box.innerHTML =
+    '<div class="verdict on no" style="margin-top:0">⚠️ مش قادرين نسجل النتايج في الشيت دلوقتي. انسخ النتيجة وابعتها.</div>'+
+    '<button class="btn ghost" id="btn-copy">📋 انسخ النتيجة</button>'+
+    '<a class="btn" id="btn-wa" style="text-align:center;text-decoration:none" target="_blank" rel="noopener">💬 أرسل على واتساب</a>';
+  $('btn-wa').href = 'https://wa.me/?text=' + encodeURIComponent(txt);
+  $('btn-copy').onclick = function(){
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){ toast('اتنسخت ✅'); }).catch(function(){ fallbackCopy(txt); });
+    } else fallbackCopy(txt);
+  };
+}
+function fallbackCopy(txt){
+  var ta=document.createElement('textarea'); ta.value=txt; ta.style.position='fixed'; ta.style.opacity='0';
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); toast('اتنسخت ✅'); }catch(e){ toast('انسخها يدوي'); }
+  document.body.removeChild(ta);
+}
+
+/* ---------- أدوات ---------- */
+function hash(s){ var h=5381; for(var i=0;i<s.length;i++){ h=((h<<5)+h+s.charCodeAt(i))|0; } return h>>>0; }
+function permFor(seed, qid){
+  var a=[0,1,2,3], x = hash(String(seed)+'|'+qid);
+  for(var i=3;i>0;i--){ x = (x*1664525 + 1013904223) & 0xffffffff; var j = Math.abs(x) % (i+1); var t=a[i]; a[i]=a[j]; a[j]=t; }
+  return a;
+}
+
+document.addEventListener('DOMContentLoaded', function(){
+  bindCreate(); bindJoin();
+  $('copy-link').onclick = function(){
+    var link = $('room-link').textContent;
+    if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(function(){ toast('اتنسخ اللينك ✅'); }).catch(function(){ fallbackCopy(link); });
+    else fallbackCopy(link);
+  };
+  $('res-home').onclick = function(){ store('q8_room',null); store('q8_token',null); S.room=null; S.token=null; stopPolling(); show('s-home'); };
+  boot();
+});
+
+</script>
+</body>
+</html>

@@ -148,7 +148,7 @@ input:focus{border-color:var(--brand)}
       <h2>🎮 لعبة جديدة</h2>
       <label>عدد اللاعبين</label>
       <div class="chips" id="chips-players">
-        <button class="chip" data-n="2">٢</button>
+        <button class="chip sel" data-n="2">٢</button>
         <button class="chip" data-n="3">٣</button>
         <button class="chip" data-n="4">٤</button>
         <button class="chip" data-n="5">٥</button>
@@ -474,7 +474,7 @@ function resume(){
 }
 
 /* ---------- إنشاء غرفة ---------- */
-var cPlayers = 3;
+var cPlayers = 2;
 var TOTAL_QUESTIONS = 100;
 function bindCreate(){
   $('go-create').onclick = function(){ show('s-create'); syncCreateNote(); };
@@ -491,7 +491,9 @@ function syncCreateNote(){
   if(extra === 0){
     txt = ar(TOTAL_QUESTIONS)+' سؤال — '+ar(base)+' لكل لاعب ('+ar(n)+' لاعبين)';
   } else {
-    txt = ar(TOTAL_QUESTIONS)+' سؤال — '+ar(base+1)+' لـ'+ar(extra)+' لاعبين و'+ar(base)+' للباقي ('+ar(n)+' لاعبين)';
+    var parts = [];
+    for(var i=0;i<n;i++) parts.push(ar(i<extra ? base+1 : base));
+    txt = ar(TOTAL_QUESTIONS)+' سؤال — '+parts.join(' / ')+' ('+ar(n)+' لاعبين)';
   }
   $('create-note').textContent = txt;
 }
